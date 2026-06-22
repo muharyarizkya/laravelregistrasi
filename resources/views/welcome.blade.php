@@ -405,6 +405,18 @@
             border: 1px solid rgba(99, 102, 241, 0.2);
         }
 
+        .badge-success {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--accent-success);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .badge-warning {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
         .action-btns {
             display: flex;
             gap: 0.5rem;
@@ -608,6 +620,11 @@
                         <input type="text" id="nomor_hp" class="form-input" placeholder="Contoh: 08123456789" required>
                     </div>
 
+                    <div class="form-group">
+                        <label for="password">Password (Min. 6 Karakter)</label>
+                        <input type="password" id="password" class="form-input" placeholder="Masukkan password pendaftaran" required>
+                    </div>
+
                     <!-- Switch Input Mode: Dropdown / Manual -->
                     <div class="switch-container">
                         <span class="switch-label">Ketik Alamat Secara Manual</span>
@@ -780,6 +797,38 @@
         </div>
     </div>
 
+    <!-- Modal OTP Verification -->
+    <div id="modal-otp" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" style="color: var(--accent-primary); display: flex; align-items: center; gap: 0.5rem;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    Verifikasi Kode OTP
+                </h3>
+            </div>
+            <div style="margin-top: 1rem; margin-bottom: 1.5rem;">
+                <p style="font-size: 0.9rem; margin-bottom: 1rem; color: var(--text-main);">
+                    Registrasi berhasil! Kami telah mensimulasikan pengiriman kode OTP 6-digit ke WhatsApp / Email Anda (<span id="otp-phone-display" style="font-weight: 600; color: var(--accent-primary);"></span>).
+                </p>
+                <div style="background: rgba(99, 102, 241, 0.1); border: 1px dashed rgba(99, 102, 241, 0.3); padding: 0.75rem; border-radius: 0.5rem; margin-bottom: 1.25rem; font-size: 0.85rem; text-align: center;">
+                    <strong>Untuk Pengujian / Simulasi:</strong><br>
+                    Kode OTP Anda adalah: <span id="otp-code-debug" style="font-size: 1.25rem; font-weight: 700; color: var(--accent-secondary); letter-spacing: 0.1em; display: inline-block; margin-top: 0.25rem;">------</span>
+                </div>
+                <div class="form-group">
+                    <label for="input-otp">Masukkan 6 Digit Kode OTP</label>
+                    <input type="text" id="input-otp" class="form-input" placeholder="Contoh: 123456" maxlength="6" style="text-align: center; font-size: 1.5rem; letter-spacing: 0.3em; font-weight: 700;" required>
+                </div>
+            </div>
+            <div style="display: flex; gap: 0.75rem;">
+                <button type="button" class="btn" onclick="submitOtpVerification()" style="flex: 2;">Verifikasi Akun</button>
+                <button type="button" class="btn btn-secondary" onclick="resendOtpCode()" style="flex: 1; padding: 0.85rem 0.5rem; font-size: 0.85rem;">Kirim Ulang</button>
+            </div>
+            <div style="margin-top: 1rem; text-align: center;">
+                <button type="button" class="btn btn-secondary" onclick="cancelOtpVerification()" style="border: none; background: none; color: var(--accent-danger); text-decoration: underline; font-size: 0.85rem;">Batal (Hapus Registrasi)</button>
+            </div>
+        </div>
+    </div>
+
     <footer>
         <p>&copy; 2026 RegistrasiMobile Backend Console. Developed dynamically.</p>
     </footer>
@@ -790,6 +839,13 @@
         let isManualMode = false;
         let listRegistrasi = [];
         
+<<<<<<< HEAD
+=======
+        let activeOtpPhone = "";
+        let activeOtpId = null;
+        let activeOtpCode = "";
+        
+>>>>>>> 581596b (Menambahkan maps)
         let overviewMap, overviewMarkersGroup;
         let selectionMap, selectionMarker, selectionBoundary;
 
@@ -1071,7 +1127,10 @@
                 tr.innerHTML = `
                     <td>
                         <div class="text-bold">${escapeHtml(item.nama_lengkap)}</div>
-                        <div style="font-size: 0.8rem; color: var(--text-muted);">${escapeHtml(item.nik)}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem;">
+                            <span>${escapeHtml(item.nik)}</span>
+                            <span class="badge ${item.is_verified ? 'badge-success' : 'badge-warning'}">${item.is_verified ? 'Verified' : 'Unverified'}</span>
+                        </div>
                     </td>
                     <td>${escapeHtml(item.nomor_hp)}</td>
                     <td><span class="badge badge-info">${escapeHtml(regionStr)}</span></td>
@@ -1298,6 +1357,10 @@
                 nama_lengkap: document.getElementById('nama_lengkap').value,
                 nik: document.getElementById('nik').value,
                 nomor_hp: document.getElementById('nomor_hp').value,
+<<<<<<< HEAD
+=======
+                password: document.getElementById('password').value,
+>>>>>>> 581596b (Menambahkan maps)
                 alamat_lengkap: document.getElementById('alamat_lengkap').value,
                 latitude: document.getElementById('latitude').value,
                 longitude: document.getElementById('longitude').value
@@ -1327,10 +1390,9 @@
                 const result = await response.json();
 
                 if (result.status) {
-                    showNotification('Sukses!', 'Registrasi baru berhasil disimpan.');
-                    document.getElementById('form-registrasi').reset();
-                    document.getElementById('nik-check-feedback').style.display = 'none';
+                    showNotification('OTP Terkirim', 'Silakan verifikasi kode OTP Anda.');
                     
+<<<<<<< HEAD
                     // Reset map marker and inputs
                     if (selectionMarker) {
                         selectionMap.removeLayer(selectionMarker);
@@ -1350,6 +1412,18 @@
                         document.getElementById('toggle-alamat').click(); // switch back
                     }
                     loadRegistrasi();
+=======
+                    // Open OTP Modal and store registration info
+                    activeOtpPhone = payload.nomor_hp;
+                    activeOtpId = result.data.id;
+                    activeOtpCode = result.otp_code;
+                    
+                    document.getElementById('otp-phone-display').textContent = payload.nomor_hp;
+                    document.getElementById('otp-code-debug').textContent = result.otp_code;
+                    document.getElementById('input-otp').value = '';
+                    
+                    document.getElementById('modal-otp').classList.add('show');
+>>>>>>> 581596b (Menambahkan maps)
                 } else {
                     let errMsg = result.message || 'Registrasi gagal.';
                     if (result.errors) {
@@ -1370,6 +1444,14 @@
 
             const modalBody = document.getElementById('modal-body');
             modalBody.innerHTML = `
+                <div class="detail-row">
+                    <span class="detail-label">Status Verifikasi</span>
+                    <span class="detail-value">
+                        <span class="badge ${item.is_verified ? 'badge-success' : 'badge-warning'}">
+                            ${item.is_verified ? 'Akun Terverifikasi (Aktif)' : 'Belum Diverifikasi'}
+                        </span>
+                    </span>
+                </div>
                 <div class="detail-row">
                     <span class="detail-label">Nama Lengkap</span>
                     <span class="detail-value">${escapeHtml(item.nama_lengkap)}</span>
@@ -1451,6 +1533,110 @@
         function closeModal(event) {
             if (event.target.id === 'modal-detail') {
                 document.getElementById('modal-detail').classList.remove('show');
+            }
+        }
+
+        function closeOtpModal() {
+            document.getElementById('modal-otp').classList.remove('show');
+            activeOtpPhone = "";
+            activeOtpId = null;
+            activeOtpCode = "";
+        }
+
+        async function submitOtpVerification() {
+            const otpCode = document.getElementById('input-otp').value.trim();
+            if (otpCode.length !== 6) {
+                showNotification('Validasi', 'Kode OTP harus 6 digit.', true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/registrasi/verify`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nomor_hp: activeOtpPhone,
+                        otp_code: otpCode
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.status) {
+                    showNotification('Sukses!', 'Akun berhasil diverifikasi!');
+                    closeOtpModal();
+                    
+                    // Reset registration form
+                    document.getElementById('form-registrasi').reset();
+                    document.getElementById('nik-check-feedback').style.display = 'none';
+                    
+                    // Reset map marker and inputs
+                    if (selectionMarker) {
+                        selectionMap.removeLayer(selectionMarker);
+                        selectionMarker = null;
+                    }
+                    document.getElementById('latitude').value = '';
+                    document.getElementById('longitude').value = '';
+                    selectionMap.setView([-0.789275, 113.921327], 5);
+
+                    // Reset dropdown states
+                    document.getElementById('select-kabupaten').disabled = true;
+                    document.getElementById('select-kecamatan').disabled = true;
+                    document.getElementById('select-kelurahan').disabled = true;
+                    document.getElementById('input-kodepos').value = '';
+
+                    if (isManualMode) {
+                        document.getElementById('toggle-alamat').click(); // switch back
+                    }
+
+                    loadRegistrasi();
+                } else {
+                    showNotification('Gagal', result.message || 'Verifikasi gagal.', true);
+                }
+            } catch (error) {
+                console.error(error);
+                showNotification('Error', 'Kesalahan koneksi saat verifikasi.', true);
+            }
+        }
+
+        async function resendOtpCode() {
+            try {
+                const response = await fetch(`${API_URL}/registrasi/resend-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nomor_hp: activeOtpPhone
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.status) {
+                    showNotification('Sukses!', 'OTP baru berhasil dikirim.');
+                    activeOtpCode = result.otp_code;
+                    document.getElementById('otp-code-debug').textContent = result.otp_code;
+                } else {
+                    showNotification('Gagal', result.message || 'Gagal mengirim OTP.', true);
+                }
+            } catch (error) {
+                console.error(error);
+                showNotification('Error', 'Kesalahan koneksi saat kirim ulang.', true);
+            }
+        }
+
+        async function cancelOtpVerification() {
+            if (!activeOtpId) return;
+            if (confirm('Membatalkan pendaftaran akan menghapus data yang baru dimasukkan. Lanjutkan?')) {
+                try {
+                    await fetch(`${API_URL}/registrasi/${activeOtpId}`, {
+                        method: 'DELETE'
+                    });
+                    showNotification('Dibatalkan', 'Pendaftaran dibatalkan.', true);
+                    closeOtpModal();
+                    loadRegistrasi();
+                } catch (err) {
+                    console.error(err);
+                }
             }
         }
 

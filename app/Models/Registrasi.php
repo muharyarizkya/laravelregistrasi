@@ -12,6 +12,7 @@ class Registrasi extends Model
         'nama_lengkap',
         'nik',
         'nomor_hp',
+        'password',
         'provinsi_id',
         'provinsi_nama',
         'kabupaten_id',
@@ -24,6 +25,22 @@ class Registrasi extends Model
         'alamat_lengkap',
         'latitude',
         'longitude',
+<<<<<<< HEAD
+=======
+        'otp_code',
+        'otp_expires_at',
+        'is_verified',
+    ];
+
+    protected $hidden = [
+        'password',
+        'otp_code',
+    ];
+
+    protected $casts = [
+        'is_verified' => 'boolean',
+        'otp_expires_at' => 'datetime',
+>>>>>>> 581596b (Menambahkan maps)
     ];
 
     public function provinsi()
