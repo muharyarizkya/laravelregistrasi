@@ -22,6 +22,8 @@ class Registrasi extends Model
         'kelurahan_nama',
         'kode_pos',
         'alamat_lengkap',
+        'latitude',
+        'longitude',
     ];
 
     public function provinsi()

@@ -9,6 +9,7 @@ Route::prefix('wilayah')->group(function () {
     Route::get('/provinsi',               [WilayahController::class, 'provinsi']);
     Route::get('/kabupaten/{provinsi_id}',  [WilayahController::class, 'kabupaten']);
     Route::get('/kecamatan/{kabupaten_id}', [WilayahController::class, 'kecamatan']);
+    Route::get('/kelurahan/{kecamatan_id}', [WilayahController::class, 'kelurahan']);
 });
 
 //Registrasi (CRUD)

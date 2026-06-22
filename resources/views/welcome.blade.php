@@ -10,6 +10,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
+    <!-- Leaflet Maps CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
     <!-- CSS Styling (Premium Dark Mode & Modern Accents) -->
     <style>
         :root {
@@ -682,6 +686,27 @@
                         <textarea id="alamat_lengkap" class="form-input" rows="3" placeholder="Masukkan alamat tinggal detail, RT/RW, nomor rumah..." required></textarea>
                     </div>
 
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.25rem;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="latitude">Latitude</label>
+                            <input type="text" id="latitude" class="form-input" placeholder="Otomatis dari pin map" readonly>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="longitude">Longitude</label>
+                            <input type="text" id="longitude" class="form-input" placeholder="Otomatis dari pin map" readonly>
+                        </div>
+                    </div>
+
+                    <!-- Map Selection Card -->
+                    <div class="form-group">
+                        <label style="display: flex; justify-content: space-between; align-items: center;">
+                            <span>Pin Lokasi Peta</span>
+                            <span style="font-size: 0.75rem; color: var(--accent-primary); cursor: pointer; font-weight: 600;" onclick="getCurrentLocation()">📍 Gunakan GPS Saya</span>
+                        </label>
+                        <div id="selection-map" style="height: 220px; border-radius: 0.5rem; border: 1px solid var(--border-color); overflow: hidden; background: var(--bg-primary); margin-top: 0.5rem; position: relative; z-index: 10;"></div>
+                        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.35rem;">* Geser peta dan klik untuk menandai lokasi tinggal Anda.</p>
+                    </div>
+
                     <button type="submit" class="btn">
                         Kirim Registrasi
                     </button>
@@ -691,6 +716,15 @@
 
         <!-- RIGHT COLUMN: RECORDS TABLE -->
         <main style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <!-- Map Overview -->
+            <div class="card" style="padding: 1.5rem;">
+                <h2 class="card-title" style="margin-bottom: 1rem; padding-bottom: 0.75rem;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+                    Peta Sebaran Registrasi se-Indonesia
+                </h2>
+                <div id="overview-map" style="height: 350px; border-radius: 0.75rem; border: 1px solid var(--border-color); background: var(--bg-primary); position: relative; z-index: 10;"></div>
+            </div>
+
             <div class="card" style="flex-grow: 1;">
                 <h2 class="card-title">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -755,12 +789,181 @@
         const API_URL = "{{ url('/api') }}";
         let isManualMode = false;
         let listRegistrasi = [];
+        
+        let overviewMap, overviewMarkersGroup;
+        let selectionMap, selectionMarker, selectionBoundary;
 
         document.addEventListener('DOMContentLoaded', () => {
+            initMaps();
             loadRegistrasi();
             loadProvinsi();
             loadStats();
         });
+
+        // Initialize Leaflet maps
+        function initMaps() {
+            const centerIndo = [-0.789275, 113.921327];
+            
+            // 1. Overview Map
+            overviewMap = L.map('overview-map').setView(centerIndo, 5);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 18,
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(overviewMap);
+            overviewMarkersGroup = L.layerGroup().addTo(overviewMap);
+
+            // 2. Selection Map
+            selectionMap = L.map('selection-map').setView(centerIndo, 5);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 18,
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(selectionMap);
+
+            // Click on selection map to set marker & fields
+            selectionMap.on('click', function(e) {
+                const lat = e.latlng.lat;
+                const lon = e.latlng.lng;
+                
+                document.getElementById('latitude').value = lat.toFixed(6);
+                document.getElementById('longitude').value = lon.toFixed(6);
+
+                if (selectionMarker) {
+                    selectionMarker.setLatLng(e.latlng);
+                } else {
+                    selectionMarker = L.marker(e.latlng, { draggable: true }).addTo(selectionMap);
+                    selectionMarker.on('dragend', function() {
+                        const pos = selectionMarker.getLatLng();
+                        document.getElementById('latitude').value = pos.lat.toFixed(6);
+                        document.getElementById('longitude').value = pos.lng.toFixed(6);
+                    });
+                }
+            });
+        }
+
+        // Get GPS location
+        function getCurrentLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    selectionMap.setView([lat, lon], 15);
+                    
+                    if (selectionMarker) {
+                        selectionMarker.setLatLng([lat, lon]);
+                    } else {
+                        selectionMarker = L.marker([lat, lon], { draggable: true }).addTo(selectionMap);
+                        selectionMarker.on('dragend', function() {
+                            const pos = selectionMarker.getLatLng();
+                            document.getElementById('latitude').value = pos.lat.toFixed(6);
+                            document.getElementById('longitude').value = pos.lng.toFixed(6);
+                        });
+                    }
+                    document.getElementById('latitude').value = lat.toFixed(6);
+                    document.getElementById('longitude').value = lon.toFixed(6);
+                }, err => {
+                    showNotification('GPS Gagal', 'Gagal mendeteksi lokasi perangkat.', true);
+                });
+            } else {
+                showNotification('GPS Tidak Didukung', 'Browser Anda tidak mendukung deteksi lokasi.', true);
+            }
+        }
+
+        // Geocode region name using OSM Nominatim and pan map
+        let geocodeTimeout;
+        function geocodeAndPan(address) {
+            clearTimeout(geocodeTimeout);
+            geocodeTimeout = setTimeout(async () => {
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&polygon_geojson=1&q=${encodeURIComponent(address)}&limit=1`);
+                    const data = await res.json();
+                    if (data && data.length > 0) {
+                        const lat = parseFloat(data[0].lat);
+                        const lon = parseFloat(data[0].lon);
+                        
+                        selectionMap.setView([lat, lon], address.includes('Desa') ? 14 : address.includes('Kecamatan') ? 12 : address.includes('Kabupaten') ? 10 : 8);
+                        
+                        if (selectionMarker) {
+                            selectionMarker.setLatLng([lat, lon]);
+                        } else {
+                            selectionMarker = L.marker([lat, lon], { draggable: true }).addTo(selectionMap);
+                            selectionMarker.on('dragend', function() {
+                                const pos = selectionMarker.getLatLng();
+                                document.getElementById('latitude').value = pos.lat.toFixed(6);
+                                document.getElementById('longitude').value = pos.lng.toFixed(6);
+                            });
+                        }
+                        document.getElementById('latitude').value = lat.toFixed(6);
+                        document.getElementById('longitude').value = lon.toFixed(6);
+
+                        // Draw boundary polygon
+                        if (selectionBoundary) {
+                            selectionMap.removeLayer(selectionBoundary);
+                        }
+                        if (data[0].geojson) {
+                            selectionBoundary = L.geoJSON(data[0].geojson, {
+                                style: {
+                                    color: '#2196F3',
+                                    weight: 3,
+                                    fillColor: '#2196F3',
+                                    fillOpacity: 0.12
+                                }
+                            }).addTo(selectionMap);
+                        }
+                    }
+                } catch (e) {
+                    console.error("OSM Geocoding failed:", e);
+                }
+            }, 800);
+        }
+
+        // Populate markers to overview map
+        function updateOverviewMap(registrasiList) {
+            overviewMarkersGroup.clearLayers();
+            
+            registrasiList.forEach(item => {
+                if (item.latitude && item.longitude) {
+                    const lat = parseFloat(item.latitude);
+                    const lon = parseFloat(item.longitude);
+                    
+                    let popupContent = `
+                        <div style="font-family: var(--font-sans); color: #1e293b; padding: 0.2rem; min-width: 160px; z-index: 999;">
+                            <strong style="font-size: 0.95rem; color: var(--accent-primary); display: block; margin-bottom: 0.25rem;">${escapeHtml(item.nama_lengkap)}</strong>
+                            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem;">NIK: ${escapeHtml(item.nik)}</div>
+                            <div style="font-size: 0.8rem; font-weight: 500; margin-bottom: 0.25rem;">HP: ${escapeHtml(item.nomor_hp)}</div>
+                            <div style="font-size: 0.8rem; font-weight: 600; color: #4b5563; margin-top: 0.5rem; border-top: 1px solid #e2e8f0; padding-top: 0.35rem;">
+                                ${escapeHtml(item.provinsi_nama || '')}, ${escapeHtml(item.kabupaten_nama || '')}
+                            </div>
+                            <div style="font-size: 0.75rem; color: #6b7280; font-style: italic; margin-top: 0.15rem;">
+                                ${escapeHtml(item.alamat_lengkap)}
+                            </div>
+                        </div>
+                    `;
+                    
+                    const marker = L.marker([lat, lon]).bindPopup(popupContent);
+                    overviewMarkersGroup.addLayer(marker);
+                }
+            });
+        }
+
+        // Zoom map to registration
+        function zoomToRegistration(id) {
+            const item = listRegistrasi.find(r => r.id === id);
+            if (item && item.latitude && item.longitude) {
+                const lat = parseFloat(item.latitude);
+                const lon = parseFloat(item.longitude);
+                
+                document.getElementById('overview-map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                overviewMap.setView([lat, lon], 15);
+                
+                overviewMarkersGroup.eachLayer(marker => {
+                    if (marker.getLatLng().lat === lat && marker.getLatLng().lng === lon) {
+                        marker.openPopup();
+                    }
+                });
+            } else {
+                showNotification('Info', 'Data registrasi ini tidak memiliki koordinat lokasi.', true);
+            }
+        }
 
         // Load Stats
         async function loadStats() {
@@ -829,6 +1032,7 @@
                     listRegistrasi = result.data;
                     document.getElementById('stat-registrasi').textContent = listRegistrasi.length;
                     renderTable(listRegistrasi);
+                    updateOverviewMap(listRegistrasi);
                 }
             } catch (error) {
                 console.error('Gagal mengambil data registrasi:', error);
@@ -876,6 +1080,9 @@
                     </td>
                     <td>
                         <div class="action-btns">
+                            <button class="icon-btn" onclick="zoomToRegistration(${item.id})" title="Lihat di Peta" style="color: var(--accent-primary); border-color: rgba(99, 102, 241, 0.2);">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </button>
                             <button class="icon-btn" onclick="showDetail(${item.id})" title="Detail">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                             </button>
@@ -958,6 +1165,11 @@
 
             if (!provinsiId) return;
 
+            // Pan map to province
+            const selectProv = document.getElementById('select-provinsi');
+            const provNama = selectProv.options[selectProv.selectedIndex].text;
+            geocodeAndPan("Provinsi " + provNama);
+
             try {
                 const response = await fetch(`${API_URL}/wilayah/kabupaten/${provinsiId}`);
                 const result = await response.json();
@@ -990,6 +1202,13 @@
 
             if (!kabupatenId) return;
 
+            // Pan map to kabupaten
+            const selectProv = document.getElementById('select-provinsi');
+            const selectKab = document.getElementById('select-kabupaten');
+            const provNama = selectProv.options[selectProv.selectedIndex].text;
+            const kabNama = selectKab.options[selectKab.selectedIndex].text;
+            geocodeAndPan(kabNama + ", " + provNama);
+
             try {
                 const response = await fetch(`${API_URL}/wilayah/kecamatan/${kabupatenId}`);
                 const result = await response.json();
@@ -1020,6 +1239,15 @@
 
             if (!kecamatanId) return;
 
+            // Pan map to kecamatan
+            const selectProv = document.getElementById('select-provinsi');
+            const selectKab = document.getElementById('select-kabupaten');
+            const selectKec = document.getElementById('select-kecamatan');
+            const provNama = selectProv.options[selectProv.selectedIndex].text;
+            const kabNama = selectKab.options[selectKab.selectedIndex].text;
+            const kecNama = selectKec.options[selectKec.selectedIndex].text;
+            geocodeAndPan("Kecamatan " + kecNama + ", " + kabNama + ", " + provNama);
+
             try {
                 const response = await fetch(`${API_URL}/wilayah/kelurahan/${kecamatanId}`);
                 const result = await response.json();
@@ -1047,8 +1275,17 @@
             if (!kelurahanId) return;
 
             const selectedKel = listKelurahan.find(k => k.id == kelurahanId);
-            if (selectedKel && selectedKel.kode_pos) {
-                inputKodePos.value = selectedKel.kode_pos;
+            if (selectedKel) {
+                if (selectedKel.kode_pos) inputKodePos.value = selectedKel.kode_pos;
+                
+                // Pan map to kelurahan/desa
+                const selectProv = document.getElementById('select-provinsi');
+                const selectKab = document.getElementById('select-kabupaten');
+                const selectKec = document.getElementById('select-kecamatan');
+                const provNama = selectProv.options[selectProv.selectedIndex].text;
+                const kabNama = selectKab.options[selectKab.selectedIndex].text;
+                const kecNama = selectKec.options[selectKec.selectedIndex].text;
+                geocodeAndPan("Desa " + selectedKel.nama + ", Kecamatan " + kecNama + ", " + kabNama + ", " + provNama);
             }
         }
 
@@ -1061,7 +1298,9 @@
                 nama_lengkap: document.getElementById('nama_lengkap').value,
                 nik: document.getElementById('nik').value,
                 nomor_hp: document.getElementById('nomor_hp').value,
-                alamat_lengkap: document.getElementById('alamat_lengkap').value
+                alamat_lengkap: document.getElementById('alamat_lengkap').value,
+                latitude: document.getElementById('latitude').value,
+                longitude: document.getElementById('longitude').value
             };
 
             if (isManualMode) {
@@ -1092,6 +1331,15 @@
                     document.getElementById('form-registrasi').reset();
                     document.getElementById('nik-check-feedback').style.display = 'none';
                     
+                    // Reset map marker and inputs
+                    if (selectionMarker) {
+                        selectionMap.removeLayer(selectionMarker);
+                        selectionMarker = null;
+                    }
+                    document.getElementById('latitude').value = '';
+                    document.getElementById('longitude').value = '';
+                    selectionMap.setView([-0.789275, 113.921327], 5);
+
                     // Reset dropdown states manually
                     document.getElementById('select-kabupaten').disabled = true;
                     document.getElementById('select-kecamatan').disabled = true;
@@ -1153,6 +1401,16 @@
                 <div class="detail-row">
                     <span class="detail-label">Kode Pos</span>
                     <span class="detail-value">${escapeHtml(item.kode_pos || '-')}</span>
+                </div>
+                <div class="detail-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div>
+                        <span class="detail-label">Latitude</span>
+                        <span class="detail-value">${escapeHtml(item.latitude || '-')}</span>
+                    </div>
+                    <div>
+                        <span class="detail-label">Longitude</span>
+                        <span class="detail-value">${escapeHtml(item.longitude || '-')}</span>
+                    </div>
                 </div>
                 <div class="detail-row">
                     <span class="detail-label">Alamat Lengkap</span>

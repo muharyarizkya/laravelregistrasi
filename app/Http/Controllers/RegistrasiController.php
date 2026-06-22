@@ -6,7 +6,6 @@ use App\Models\Registrasi;
 use App\Models\Provinsi;
 use App\Models\Kabupaten;
 use App\Models\Kecamatan;
-use App\Models\Kelurahan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -18,7 +17,7 @@ class RegistrasiController extends Controller
      */
     public function index()
     {
-        $data = Registrasi::with(['provinsi', 'kabupaten', 'kecamatan', 'kelurahan'])
+        $data = Registrasi::with(['provinsi', 'kabupaten', 'kecamatan'])
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -29,10 +28,7 @@ class RegistrasiController extends Controller
         ]);
     }
 
-    /**
-     * POST /api/registrasi
-     * Simpan data registrasi baru
-     */
+
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -42,9 +38,9 @@ class RegistrasiController extends Controller
             'provinsi_id'   => 'nullable|exists:provinsi,id',
             'kabupaten_id'  => 'nullable|exists:kabupaten,id',
             'kecamatan_id'  => 'nullable|exists:kecamatan,id',
-            'kelurahan_id'  => 'nullable|exists:kelurahan,id',
-            'kode_pos'      => 'nullable|string|max:10',
             'alamat_lengkap'=> 'required|string',
+            'latitude'      => 'nullable|numeric',
+            'longitude'     => 'nullable|numeric',
         ], [
             'nama_lengkap.required'   => 'Nama lengkap wajib diisi.',
             'nik.required'            => 'NIK wajib diisi.',
@@ -67,8 +63,6 @@ class RegistrasiController extends Controller
         $provinsiNama  = null;
         $kabupatenNama = null;
         $kecamatanNama = null;
-        $kelurahanNama = null;
-        $kodePos       = $request->kode_pos;
 
         if ($request->provinsi_id) {
             $provinsiNama = optional(Provinsi::find($request->provinsi_id))->nama;
@@ -79,22 +73,11 @@ class RegistrasiController extends Controller
         if ($request->kecamatan_id) {
             $kecamatanNama = optional(Kecamatan::find($request->kecamatan_id))->nama;
         }
-        if ($request->kelurahan_id) {
-            $kelurahanObj = Kelurahan::find($request->kelurahan_id);
-            if ($kelurahanObj) {
-                $kelurahanNama = $kelurahanObj->nama;
-                // Jika request tidak mengirim kode pos secara spesifik, ambil otomatis dari kelurahan database
-                if (empty($kodePos)) {
-                    $kodePos = $kelurahanObj->kode_pos;
-                }
-            }
-        }
 
         // Jika user mengetik manual nama wilayah (tidak pakai id)
         if ($request->filled('provinsi_nama'))  $provinsiNama  = $request->provinsi_nama;
         if ($request->filled('kabupaten_nama')) $kabupatenNama = $request->kabupaten_nama;
         if ($request->filled('kecamatan_nama')) $kecamatanNama = $request->kecamatan_nama;
-        if ($request->filled('kelurahan_nama')) $kelurahanNama = $request->kelurahan_nama;
 
         $registrasi = Registrasi::create([
             'nama_lengkap'   => $request->nama_lengkap,
@@ -106,10 +89,9 @@ class RegistrasiController extends Controller
             'kabupaten_nama' => $kabupatenNama,
             'kecamatan_id'   => $request->kecamatan_id,
             'kecamatan_nama' => $kecamatanNama,
-            'kelurahan_id'   => $request->kelurahan_id,
-            'kelurahan_nama' => $kelurahanNama,
-            'kode_pos'       => $kodePos,
             'alamat_lengkap' => $request->alamat_lengkap,
+            'latitude'       => $request->latitude,
+            'longitude'      => $request->longitude,
         ]);
 
         return response()->json([
@@ -125,7 +107,7 @@ class RegistrasiController extends Controller
      */
     public function show($id)
     {
-        $registrasi = Registrasi::with(['provinsi', 'kabupaten', 'kecamatan', 'kelurahan'])->find($id);
+        $registrasi = Registrasi::with(['provinsi', 'kabupaten', 'kecamatan'])->find($id);
 
         if (!$registrasi) {
             return response()->json([
@@ -178,9 +160,9 @@ class RegistrasiController extends Controller
             'provinsi_id'   => 'nullable|exists:provinsi,id',
             'kabupaten_id'  => 'nullable|exists:kabupaten,id',
             'kecamatan_id'  => 'nullable|exists:kecamatan,id',
-            'kelurahan_id'  => 'nullable|exists:kelurahan,id',
-            'kode_pos'      => 'nullable|string|max:10',
             'alamat_lengkap'=> 'required|string',
+            'latitude'      => 'nullable|numeric',
+            'longitude'     => 'nullable|numeric',
         ], [
             'nama_lengkap.required'   => 'Nama lengkap wajib diisi.',
             'nik.required'            => 'NIK wajib diisi.',
@@ -201,8 +183,6 @@ class RegistrasiController extends Controller
         $provinsiNama  = $registrasi->provinsi_nama;
         $kabupatenNama = $registrasi->kabupaten_nama;
         $kecamatanNama = $registrasi->kecamatan_nama;
-        $kelurahanNama = $registrasi->kelurahan_nama;
-        $kodePos       = $request->filled('kode_pos') ? $request->kode_pos : $registrasi->kode_pos;
 
         if ($request->provinsi_id) {
             $provinsiNama = optional(Provinsi::find($request->provinsi_id))->nama;
@@ -213,20 +193,10 @@ class RegistrasiController extends Controller
         if ($request->kecamatan_id) {
             $kecamatanNama = optional(Kecamatan::find($request->kecamatan_id))->nama;
         }
-        if ($request->kelurahan_id) {
-            $kelurahanObj = Kelurahan::find($request->kelurahan_id);
-            if ($kelurahanObj) {
-                $kelurahanNama = $kelurahanObj->nama;
-                if (!$request->filled('kode_pos')) {
-                    $kodePos = $kelurahanObj->kode_pos;
-                }
-            }
-        }
 
         if ($request->filled('provinsi_nama'))  $provinsiNama  = $request->provinsi_nama;
         if ($request->filled('kabupaten_nama')) $kabupatenNama = $request->kabupaten_nama;
         if ($request->filled('kecamatan_nama')) $kecamatanNama = $request->kecamatan_nama;
-        if ($request->filled('kelurahan_nama')) $kelurahanNama = $request->kelurahan_nama;
 
         $registrasi->update([
             'nama_lengkap'   => $request->nama_lengkap,
@@ -238,10 +208,9 @@ class RegistrasiController extends Controller
             'kabupaten_nama' => $kabupatenNama,
             'kecamatan_id'   => $request->kecamatan_id,
             'kecamatan_nama' => $kecamatanNama,
-            'kelurahan_id'   => $request->kelurahan_id,
-            'kelurahan_nama' => $kelurahanNama,
-            'kode_pos'       => $kodePos,
             'alamat_lengkap' => $request->alamat_lengkap,
+            'latitude'       => $request->latitude,
+            'longitude'      => $request->longitude,
         ]);
 
         return response()->json([
