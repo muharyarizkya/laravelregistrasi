@@ -15,8 +15,9 @@ class JwtHelper
     /**
      * Encode payload into a JWT
      */
-    public static function encode(array $payload, int $expirySeconds = 86400): string
+    public static function encode(array $payload, ?int $expirySeconds = null): string
     {
+        $expirySeconds = $expirySeconds ?? (int) env('JWT_TTL', 86400);
         $issuedAt = time();
         $expire = $issuedAt + $expirySeconds;
 

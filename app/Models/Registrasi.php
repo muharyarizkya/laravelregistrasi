@@ -13,6 +13,7 @@ class Registrasi extends Model
         'nik',
         'nomor_hp',
         'password',
+        'foto_profil',
         'provinsi_id',
         'provinsi_nama',
         'kabupaten_id',
@@ -42,6 +43,24 @@ class Registrasi extends Model
         'otp_expires_at' => 'datetime',
 >>>>>>> 581596b (Menambahkan maps)
     ];
+
+    protected $appends = [
+        'foto_profil_url',
+        'foto_url',
+    ];
+
+    public function getFotoProfilUrlAttribute()
+    {
+        if ($this->foto_profil) {
+            return asset('storage/' . $this->foto_profil);
+        }
+        return null;
+    }
+
+    public function getFotoUrlAttribute()
+    {
+        return $this->foto_profil_url;
+    }
 
     public function provinsi()
     {
