@@ -34,9 +34,6 @@ class JwtHelper
         return $base64UrlHeader . "." . $base64UrlPayload . "." . $base64UrlSignature;
     }
 
-    /**
-     * Decode and verify a JWT. Returns the payload array if valid, or throws Exception.
-     */
     public static function decode(string $jwt): array
     {
         $tokenParts = explode('.', $jwt);

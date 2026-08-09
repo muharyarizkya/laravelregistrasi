@@ -58,18 +58,26 @@ class AuthController extends Controller
 
         // Generate JWT
         $payload = [
-            'sub' => $user->id,
-            'nama' => $user->nama_lengkap,
+            'sub'      => $user->id,
+            'nama'     => $user->nama_lengkap,
             'nomor_hp' => $user->nomor_hp,
         ];
-        
+
         $token = JwtHelper::encode($payload);
 
+        // Tentukan halaman tujuan setelah login:
+        // - 'home'             → profil sudah lengkap, langsung ke halaman utama
+        // - 'complete_profile' → ada field wajib yang belum diisi
+        $isComplete  = $user->isProfileComplete();
+        $redirectTo  = $isComplete ? 'home' : 'complete_profile';
+
         return response()->json([
-            'status'  => true,
-            'message' => 'Login berhasil',
-            'token'   => $token,
-            'user'    => $user,
+            'status'               => true,
+            'message'              => 'Login berhasil',
+            'token'                => $token,
+            'redirect_to'          => $redirectTo,
+            'is_profile_complete'  => $isComplete,
+            'user'                 => $user,
         ]);
     }
 
@@ -132,6 +140,37 @@ class AuthController extends Controller
                 'error'   => $e->getMessage()
             ], 401);
         }
+    }
+
+    /**
+     * GET /api/auth/check-profile (JWT Protected)
+     * Endpoint ringan untuk Android cek kelengkapan profil.
+     * Dipanggil saat: splash screen, app resume, atau setelah update profil.
+     *
+     * Response redirect_to:
+     *   - 'home'             → data lengkap, arahkan ke HomeActivity
+     *   - 'complete_profile' → data belum lengkap, arahkan ke CompleteProfileActivity
+     */
+    public function checkProfile(Request $request)
+    {
+        $userId = $request->get('jwt_user_id') ?? $request->attributes->get('jwt_user_id');
+        $user   = Registrasi::find($userId);
+
+        if (!$user) {
+            return response()->json([
+                'status'  => false,
+                'message' => 'User tidak ditemukan',
+            ], 404);
+        }
+
+        $isComplete = $user->isProfileComplete();
+
+        return response()->json([
+            'status'              => true,
+            'is_profile_complete' => $isComplete,
+            'redirect_to'         => $isComplete ? 'home' : 'complete_profile',
+            'completeness'        => $user->profile_completeness,
+        ]);
     }
 
     private function formatPhoneNumber($phone)

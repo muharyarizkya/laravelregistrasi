@@ -72,45 +72,118 @@
             pointer-events: none;
         }
 
-        header {
-            background-color: rgba(21, 28, 44, 0.6);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border-color);
-            position: sticky;
-            top: 0;
-            z-index: 50;
-            padding: 1rem 2rem;
+        /* Header Nav Right */
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
         }
 
-        .nav-container {
-            max-width: 1400px;
-            margin: 0 auto;
+        .nav-icon-btn {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            color: var(--text-main);
+            padding: 0.5rem 0.75rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .nav-icon-btn:hover {
+            border-color: var(--accent-primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .badge-count {
+            background: var(--accent-danger);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.15rem 0.4rem;
+            border-radius: 9999px;
+            line-height: 1;
+        }
+
+        /* Sidebar Styles */
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(11, 15, 25, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .sidebar-drawer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 320px;
+            height: 100vh;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            z-index: 201;
+            transform: translateX(-100%);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+        }
+
+        .sidebar-drawer.active {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
-        .logo {
-            font-family: var(--font-display);
-            font-size: 1.5rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, var(--text-main) 0%, var(--accent-primary) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .sidebar-menu {
+            padding: 1rem;
+            flex-grow: 1;
             display: flex;
-            align-items: center;
+            flex-direction: column;
             gap: 0.5rem;
+            overflow-y: auto;
         }
 
-        .logo-badge {
-            background: rgba(99, 102, 241, 0.15);
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            color: var(--accent-primary);
-            font-size: 0.75rem;
-            padding: 0.2rem 0.6rem;
-            border-radius: 9999px;
-            font-weight: 600;
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.85rem 1rem;
+            border-radius: 0.5rem;
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
         }
+
+        .sidebar-item:hover, .sidebar-item.active {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--accent-primary);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
 
         .container {
             max-width: 1400px;
@@ -562,13 +635,78 @@
     <div class="glow-blob"></div>
     <div class="glow-blob-2"></div>
 
+    <!-- Sidebar & Overlay -->
+    <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
+    <aside id="sidebar-drawer" class="sidebar-drawer">
+        <div class="sidebar-header">
+            <div class="logo" style="font-size: 1.25rem;">
+                RegistrasiMobile <span class="logo-badge">Menu</span>
+            </div>
+            <button onclick="toggleSidebar(false)" style="background:none; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer;">&times;</button>
+        </div>
+        <div class="sidebar-menu">
+            <div class="sidebar-item active" onclick="toggleSidebar(false); scrollToSection('overview-map');">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                Halaman Utama (Dashboard)
+            </div>
+            <div class="sidebar-item" onclick="toggleSidebar(false); openModalNotifikasi();">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                Notifikasi Pelanggan
+                <span id="sidebar-badge-count" class="badge-count" style="display:none; margin-left:auto;">0</span>
+            </div>
+            <div class="sidebar-item" onclick="toggleSidebar(false); openModalUpgradePaket();">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 2-2 10h3l-2 10 7-12h-4l2-8z"/></svg>
+                Katalog & Upgrade Paket
+            </div>
+            <div class="sidebar-item" onclick="toggleSidebar(false); openModalTiketGangguan();">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                Lapor Gangguan (Tiket)
+            </div>
+            <div class="sidebar-item" onclick="toggleSidebar(false); openModalPengumuman();">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="18" x2="12" y2="22"/></svg>
+                Arsip Pengumuman
+            </div>
+            <div class="sidebar-item" onclick="toggleSidebar(false); openModalChat();">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                Chat Admin (CS Support)
+            </div>
+        </div>
+        <div style="padding: 1.5rem; border-top: 1px solid var(--border-color); font-size: 0.8rem; color: var(--text-muted); text-align: center;">
+            WiFi Mobile App v2.0 • Status: Active
+        </div>
+    </aside>
+
     <header>
         <div class="nav-container">
-            <div class="logo">
-                RegistrasiMobile <span class="logo-badge">API Console</span>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <button class="nav-icon-btn" onclick="toggleSidebar(true)" title="Buka Sidebar Menu">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <div class="logo">
+                    RegistrasiMobile <span class="logo-badge">Console</span>
+                </div>
             </div>
-            <div style="font-size: 0.85rem; color: var(--text-muted);">
-                Laravel v{{ app()->version() }} • PHP v{{ phpversion() }}
+            <div class="header-actions">
+                <!-- Upgrade Paket Shortcut -->
+                <button class="nav-icon-btn" onclick="openModalUpgradePaket()" title="Upgrade Paket Internet" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(236, 72, 153, 0.2) 100%); border-color: rgba(99, 102, 241, 0.4);">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 2-2 10h3l-2 10 7-12h-4l2-8z"/></svg>
+                    <span>Upgrade Paket</span>
+                </button>
+                <!-- Pengumuman Shortcut -->
+                <button class="nav-icon-btn" onclick="openModalPengumuman()" title="Semua Pengumuman">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1m2 13a2 2 0 0 1-2-2V7m2 13a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2m-4-3H9M7 16h6M7 8h6m-6 4h4"/></svg>
+                    <span style="display:none; @media(min-width: 768px){display:inline;}">Pengumuman</span>
+                </button>
+                <!-- Chat CS Shortcut -->
+                <button class="nav-icon-btn" onclick="openModalChat()" title="Chat Live Admin CS">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span style="display:none; @media(min-width: 768px){display:inline;}">Chat CS</span>
+                </button>
+                <!-- Notifikasi Badge Icon -->
+                <button class="nav-icon-btn" onclick="openModalNotifikasi()" title="Buka Daftar Notifikasi">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                    <span id="header-badge-count" class="badge-count" style="display:none;">0</span>
+                </button>
             </div>
         </div>
     </header>
@@ -797,7 +935,132 @@
         </div>
     </div>
 
-    <!-- Modal OTP Verification -->
+    <!-- Modal Upgrade Paket -->
+    <div id="modal-paket" class="modal" onclick="closeModalGeneric(event, 'modal-paket')">
+        <div class="modal-content" style="max-width: 650px;" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title" style="display:flex; align-items:center; gap:0.5rem;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2"><path d="m13 2-2 10h3l-2 10 7-12h-4l2-8z"/></svg>
+                    Katalog & Upgrade Paket Internet
+                </h3>
+                <button onclick="document.getElementById('modal-paket').classList.remove('show')" style="background:none; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer;">&times;</button>
+            </div>
+            <div id="modal-paket-body" style="max-height: 450px; overflow-y: auto; padding-right: 0.5rem;">
+                <p style="text-align:center; color:var(--text-muted); padding:2rem;">Memuat daftar paket internet...</p>
+            </div>
+            <div style="margin-top: 1.5rem; text-align: right;">
+                <button class="btn btn-secondary" onclick="document.getElementById('modal-paket').classList.remove('show')" style="width:auto;">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Notifikasi -->
+    <div id="modal-notifikasi" class="modal" onclick="closeModalGeneric(event, 'modal-notifikasi')">
+        <div class="modal-content" style="max-width: 550px;" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title" style="display:flex; align-items:center; gap:0.5rem;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                    Daftar Notifikasi
+                </h3>
+                <button onclick="document.getElementById('modal-notifikasi').classList.remove('show')" style="background:none; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer;">&times;</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; padding-bottom:0.5rem; border-bottom:1px solid var(--border-color);">
+                <span style="font-size:0.85rem; color:var(--text-muted);" id="notif-unread-text">0 belum dibaca</span>
+                <button onclick="markAllNotificationsAsRead()" style="background:none; border:none; color:var(--accent-primary); font-size:0.8rem; font-weight:600; cursor:pointer;">Tandai Semua Dibaca</button>
+            </div>
+            <div id="modal-notifikasi-body" style="max-height: 400px; overflow-y: auto; display:flex; flex-direction:column; gap:0.75rem;">
+                <p style="text-align:center; color:var(--text-muted); padding:2rem;">Memuat notifikasi...</p>
+            </div>
+            <div style="margin-top: 1.5rem; text-align: right;">
+                <button class="btn btn-secondary" onclick="document.getElementById('modal-notifikasi').classList.remove('show')" style="width:auto;">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pengumuman (Lihat Semua) -->
+    <div id="modal-pengumuman" class="modal" onclick="closeModalGeneric(event, 'modal-pengumuman')">
+        <div class="modal-content" style="max-width: 600px;" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title" style="display:flex; align-items:center; gap:0.5rem;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1m2 13a2 2 0 0 1-2-2V7m2 13a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2m-4-3H9M7 16h6M7 8h6m-6 4h4"/></svg>
+                    Arsip Pengumuman Informasi
+                </h3>
+                <button onclick="document.getElementById('modal-pengumuman').classList.remove('show')" style="background:none; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer;">&times;</button>
+            </div>
+            <div id="modal-pengumuman-body" style="max-height: 450px; overflow-y: auto; display:flex; flex-direction:column; gap:1rem;">
+                <p style="text-align:center; color:var(--text-muted); padding:2rem;">Memuat pengumuman...</p>
+            </div>
+            <div style="margin-top: 1.5rem; text-align: right;">
+                <button class="btn btn-secondary" onclick="document.getElementById('modal-pengumuman').classList.remove('show')" style="width:auto;">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Chat CS Admin (Real-time) -->
+    <div id="modal-chat" class="modal" onclick="closeModalGeneric(event, 'modal-chat')">
+        <div class="modal-content" style="max-width: 500px; padding:0; overflow:hidden;" onclick="event.stopPropagation()">
+            <div class="modal-header" style="background:var(--bg-tertiary); padding:1.25rem 1.5rem; margin-bottom:0; border-bottom:1px solid var(--border-color);">
+                <div style="display:flex; align-items:center; gap:0.75rem;">
+                    <div style="position:relative;">
+                        <div style="width:40px; height:40px; border-radius:50%; background:var(--accent-primary); display:flex; align-items:center; justify-content:center; color:white; font-weight:700;">CS</div>
+                        <span style="position:absolute; bottom:0; right:0; width:10px; height:10px; border-radius:50%; background:var(--accent-success); border:2px solid var(--bg-tertiary);"></span>
+                    </div>
+                    <div>
+                        <h3 class="modal-title" style="font-size:1.05rem;">Live Support Admin CS</h3>
+                        <p style="font-size:0.75rem; color:var(--accent-success); font-weight:500;">● Online • Respon Cepat</p>
+                    </div>
+                </div>
+                <button onclick="document.getElementById('modal-chat').classList.remove('show')" style="background:none; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer;">&times;</button>
+            </div>
+            <div id="chat-messages-container" style="height: 320px; overflow-y: auto; padding: 1rem; background: var(--bg-primary); display:flex; flex-direction:column; gap:0.75rem;">
+                <p style="text-align:center; color:var(--text-muted); font-size:0.85rem; padding:2rem;">Memuat percakapan...</p>
+            </div>
+            <form onsubmit="handleSendChatMessage(event)" style="padding:1rem; background:var(--bg-secondary); border-top:1px solid var(--border-color); display:flex; gap:0.5rem;">
+                <input type="text" id="input-chat-message" class="form-input" placeholder="Tulis pesan ke admin..." required style="flex-grow:1;">
+                <button type="submit" class="btn" style="width:auto; padding:0.75rem 1.25rem;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Tiket Lapor Gangguan -->
+    <div id="modal-tiket" class="modal" onclick="closeModalGeneric(event, 'modal-tiket')">
+        <div class="modal-content" style="max-width: 600px;" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title" style="display:flex; align-items:center; gap:0.5rem;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                    Sistem Tiket Laporan Gangguan
+                </h3>
+                <button onclick="document.getElementById('modal-tiket').classList.remove('show')" style="background:none; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer;">&times;</button>
+            </div>
+            <form onsubmit="handleSendTiketGangguan(event)" style="margin-bottom:1.5rem; border-bottom:1px solid var(--border-color); padding-bottom:1.25rem;">
+                <div class="form-group">
+                    <label for="tiket-kategori">Kategori Gangguan</label>
+                    <select id="tiket-kategori" class="form-input" required>
+                        <option value="Koneksi Lambat">Koneksi Lambat / Lemot</option>
+                        <option value="WiFi No Internet">WiFi Terhubung Tapi No Internet</option>
+                        <option value="Router Rusak / Mati">Lampu Router Red / Mati Total</option>
+                        <option value="Kabel Putus">Kabel Fiber Optik Putus</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="tiket-deskripsi">Deskripsi Laporan</label>
+                    <textarea id="tiket-deskripsi" class="form-input" rows="3" placeholder="Jelaskan secara detail kendala yang dialami..." required></textarea>
+                </div>
+                <button type="submit" class="btn">Buat Tiket Laporan Baru</button>
+            </form>
+            <h4 style="font-size:0.95rem; font-weight:600; margin-bottom:0.75rem; color:var(--text-main);">Riwayat Tiket Laporan Anda</h4>
+            <div id="modal-tiket-body" style="max-height: 250px; overflow-y: auto; display:flex; flex-direction:column; gap:0.75rem;">
+                <p style="text-align:center; color:var(--text-muted); padding:1rem;">Memuat daftar tiket...</p>
+            </div>
+            <div style="margin-top: 1.25rem; text-align: right;">
+                <button class="btn btn-secondary" onclick="document.getElementById('modal-tiket').classList.remove('show')" style="width:auto;">Tutup</button>
+            </div>
+        </div>
+    </div>
+
     <div id="modal-otp" class="modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -839,13 +1102,10 @@
         let isManualMode = false;
         let listRegistrasi = [];
         
-<<<<<<< HEAD
-=======
         let activeOtpPhone = "";
         let activeOtpId = null;
         let activeOtpCode = "";
         
->>>>>>> 581596b (Menambahkan maps)
         let overviewMap, overviewMarkersGroup;
         let selectionMap, selectionMarker, selectionBoundary;
 
@@ -1357,10 +1617,7 @@
                 nama_lengkap: document.getElementById('nama_lengkap').value,
                 nik: document.getElementById('nik').value,
                 nomor_hp: document.getElementById('nomor_hp').value,
-<<<<<<< HEAD
-=======
                 password: document.getElementById('password').value,
->>>>>>> 581596b (Menambahkan maps)
                 alamat_lengkap: document.getElementById('alamat_lengkap').value,
                 latitude: document.getElementById('latitude').value,
                 longitude: document.getElementById('longitude').value
@@ -1391,28 +1648,6 @@
 
                 if (result.status) {
                     showNotification('OTP Terkirim', 'Silakan verifikasi kode OTP Anda.');
-                    
-<<<<<<< HEAD
-                    // Reset map marker and inputs
-                    if (selectionMarker) {
-                        selectionMap.removeLayer(selectionMarker);
-                        selectionMarker = null;
-                    }
-                    document.getElementById('latitude').value = '';
-                    document.getElementById('longitude').value = '';
-                    selectionMap.setView([-0.789275, 113.921327], 5);
-
-                    // Reset dropdown states manually
-                    document.getElementById('select-kabupaten').disabled = true;
-                    document.getElementById('select-kecamatan').disabled = true;
-                    document.getElementById('select-kelurahan').disabled = true;
-                    document.getElementById('input-kodepos').value = '';
-
-                    if (isManualMode) {
-                        document.getElementById('toggle-alamat').click(); // switch back
-                    }
-                    loadRegistrasi();
-=======
                     // Open OTP Modal and store registration info
                     activeOtpPhone = payload.nomor_hp;
                     activeOtpId = result.data.id;
@@ -1423,7 +1658,6 @@
                     document.getElementById('input-otp').value = '';
                     
                     document.getElementById('modal-otp').classList.add('show');
->>>>>>> 581596b (Menambahkan maps)
                 } else {
                     let errMsg = result.message || 'Registrasi gagal.';
                     if (result.errors) {
@@ -1649,6 +1883,394 @@
                       .replace(/"/g, "&quot;")
                       .replace(/'/g, "&#039;");
         }
+
+        // ==========================================
+        // SIDEBAR TOGGLE & NAV NAVIGATION
+        // ==========================================
+        function toggleSidebar(show) {
+            const overlay = document.getElementById('sidebar-overlay');
+            const drawer = document.getElementById('sidebar-drawer');
+            if (show) {
+                overlay.classList.add('active');
+                drawer.classList.active ? drawer.classList.remove('active') : drawer.classList.add('active');
+                fetchUnreadNotifBadge();
+            } else {
+                overlay.classList.remove('active');
+                drawer.classList.remove('active');
+            }
+        }
+
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function closeModalGeneric(event, modalId) {
+            if (event.target.id === modalId) {
+                document.getElementById(modalId).classList.remove('show');
+            }
+        }
+
+        // Fetch unread count for badge
+        async function fetchUnreadNotifBadge() {
+            try {
+                const res = await fetch(`${API_URL}/notifikasi`);
+                const json = await res.json();
+                if (json.status && json.data) {
+                    const count = json.data.unread_count || 0;
+                    const headerBadge = document.getElementById('header-badge-count');
+                    const sidebarBadge = document.getElementById('sidebar-badge-count');
+                    
+                    if (count > 0) {
+                        headerBadge.textContent = count;
+                        headerBadge.style.display = 'inline-block';
+                        sidebarBadge.textContent = count;
+                        sidebarBadge.style.display = 'inline-block';
+                    } else {
+                        headerBadge.style.display = 'none';
+                        sidebarBadge.style.display = 'none';
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // ==========================================
+        // FITUR 1: DAFTAR NOTIFIKASI
+        // ==========================================
+        async function openModalNotifikasi() {
+            const modal = document.getElementById('modal-notifikasi');
+            modal.classList.add('show');
+            const body = document.getElementById('modal-notifikasi-body');
+            body.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:2rem;">Memuat notifikasi...</p>`;
+
+            try {
+                const res = await fetch(`${API_URL}/notifikasi`);
+                const json = await res.json();
+
+                if (json.status && json.data) {
+                    document.getElementById('notif-unread-text').textContent = `${json.data.unread_count || 0} belum dibaca`;
+                    const list = json.data.list.data || json.data.list || [];
+
+                    if (list.length === 0) {
+                        body.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:2rem;">Belum ada notifikasi.</p>`;
+                        return;
+                    }
+
+                    body.innerHTML = list.map(item => `
+                        <div style="background:${item.is_read ? 'rgba(255,255,255,0.02)' : 'rgba(99,102,241,0.08)'}; border:1px solid ${item.is_read ? 'var(--border-color)' : 'rgba(99,102,241,0.3)'}; border-radius:0.5rem; padding:0.85rem 1rem; display:flex; gap:0.75rem; justify-content:space-between; align-items:flex-start;">
+                            <div>
+                                <div style="font-weight:600; font-size:0.9rem; color:var(--text-main); margin-bottom:0.2rem; display:flex; align-items:center; gap:0.5rem;">
+                                    ${!item.is_read ? '<span style="width:8px; height:8px; border-radius:50%; background:var(--accent-secondary); display:inline-block;"></span>' : ''}
+                                    ${escapeHtml(item.judul)}
+                                </div>
+                                <p style="font-size:0.8rem; color:var(--text-muted); line-height:1.4;">${escapeHtml(item.pesan)}</p>
+                                <span style="font-size:0.7rem; color:var(--text-muted); display:inline-block; margin-top:0.4rem;">${new Date(item.created_at).toLocaleString('id-ID')}</span>
+                            </div>
+                            ${!item.is_read ? `<button onclick="markNotificationRead(${item.id})" class="btn btn-secondary" style="width:auto; padding:0.25rem 0.5rem; font-size:0.75rem;">Dibaca</button>` : ''}
+                        </div>
+                    `).join('');
+                }
+            } catch (err) {
+                console.error(err);
+                body.innerHTML = `<p style="text-align:center; color:var(--accent-danger); padding:2rem;">Gagal memuat notifikasi.</p>`;
+            }
+        }
+
+        async function markNotificationRead(id) {
+            try {
+                await fetch(`${API_URL}/notifikasi/${id}/read`, { method: 'POST' });
+                openModalNotifikasi();
+                fetchUnreadNotifBadge();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function markAllNotificationsAsRead() {
+            try {
+                await fetch(`${API_URL}/notifikasi/read-all`, { method: 'POST' });
+                openModalNotifikasi();
+                fetchUnreadNotifBadge();
+                showNotification('Sukses', 'Semua notifikasi ditandai telah dibaca.');
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // ==========================================
+        // FITUR 2: KATALOG & UPGRADE PAKET
+        // ==========================================
+        async function openModalUpgradePaket() {
+            const modal = document.getElementById('modal-paket');
+            modal.classList.add('show');
+            const body = document.getElementById('modal-paket-body');
+            body.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:2rem;">Memuat daftar paket internet...</p>`;
+
+            try {
+                const res = await fetch(`${API_URL}/paket-wifi`);
+                const json = await res.json();
+
+                if (json.status && json.data) {
+                    const list = json.data;
+                    body.innerHTML = list.map(item => `
+                        <div style="background:var(--bg-primary); border:1px solid var(--border-color); border-radius:0.75rem; padding:1.25rem; margin-bottom:1rem; display:flex; flex-direction:column; gap:0.75rem; position:relative; overflow:hidden;">
+                            ${item.kecepatan_mbps >= 100 ? '<div style="position:absolute; top:12px; right:-30px; transform:rotate(45deg); background:var(--accent-secondary); color:white; font-size:0.65rem; font-weight:700; padding:0.2rem 2.5rem; text-transform:uppercase;">REKOMENDASI</div>' : ''}
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                                <div>
+                                    <h4 style="font-family:var(--font-display); font-size:1.15rem; font-weight:700; color:var(--text-main);">${escapeHtml(item.nama_paket)}</h4>
+                                    <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.15rem;">Bandwidth Speeds up to ${item.kecepatan_mbps} Mbps</p>
+                                </div>
+                                <div style="text-align:right; margin-right: item.kecepatan_mbps>=100 ? 1.5rem : 0;">
+                                    <div style="font-size:1.25rem; font-weight:700; color:var(--accent-primary);">${item.harga_formatted}</div>
+                                    <span style="font-size:0.75rem; color:var(--text-muted);">/ bulan</span>
+                                </div>
+                            </div>
+                            <div style="font-size:0.85rem; color:var(--text-muted); border-top:1px dashed var(--border-color); border-bottom:1px dashed var(--border-color); padding:0.5rem 0;">
+                                🚀 Kecepatan: <strong>${item.kecepatan_formatted}</strong> • 📊 FUP: <strong>${item.fup_label}</strong><br>
+                                <span>${escapeHtml(item.deskripsi || 'Cocok untuk streaming 4K & gaming tanpa lag.')}</span>
+                            </div>
+                            <button onclick="handleUpgradePaket(${item.id}, '${escapeHtml(item.nama_paket)}')" class="btn" style="width:100%; margin-top:0.25rem; background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);">
+                                Pilih & Upgrade Paket Ini
+                            </button>
+                        </div>
+                    `).join('');
+                }
+            } catch (err) {
+                console.error(err);
+                body.innerHTML = `<p style="text-align:center; color:var(--accent-danger); padding:2rem;">Gagal memuat paket internet.</p>`;
+            }
+        }
+
+        async function handleUpgradePaket(paketId, namaPaket) {
+            if (!confirm(`Apakah Anda yakin ingin melakukan upgrade ke ${namaPaket}?`)) return;
+
+            try {
+                const res = await fetch(`${API_URL}/paket-wifi/upgrade`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ paket_wifi_id: paketId })
+                });
+
+                const json = await res.json();
+                if (json.status) {
+                    showNotification('Sukses Upgrade!', json.message);
+                    document.getElementById('modal-paket').classList.remove('show');
+                    fetchUnreadNotifBadge();
+                } else {
+                    showNotification('Gagal Upgrade', json.message || 'Proses gagal.', true);
+                }
+            } catch (err) {
+                console.error(err);
+                showNotification('Error', 'Kesalahan koneksi saat upgrade.', true);
+            }
+        }
+
+        // ==========================================
+        // FITUR TIKET LAPORAN GANGGUAN
+        // ==========================================
+        async function openModalTiketGangguan() {
+            const modal = document.getElementById('modal-tiket');
+            modal.classList.add('show');
+            loadTiketGangguanList();
+        }
+
+        async function loadTiketGangguanList() {
+            const body = document.getElementById('modal-tiket-body');
+            body.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:1rem;">Memuat riwayat tiket...</p>`;
+
+            try {
+                const res = await fetch(`${API_URL}/tiket`);
+                const json = await res.json();
+
+                if (json.status && json.data) {
+                    const list = json.data.data || json.data || [];
+
+                    if (list.length === 0) {
+                        body.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:1rem;">Belum ada tiket laporan gangguan.</p>`;
+                        return;
+                    }
+
+                    body.innerHTML = list.map(item => `
+                        <div style="background:var(--bg-primary); border:1px solid var(--border-color); border-radius:0.5rem; padding:0.85rem; display:flex; justify-content:space-between; align-items:flex-start;">
+                            <div>
+                                <div style="font-weight:700; font-size:0.85rem; color:var(--accent-primary); display:flex; align-items:center; gap:0.5rem;">
+                                    ${escapeHtml(item.nomor_tiket)}
+                                    <span class="badge ${item.status === 'open' ? 'badge-warning' : (item.status === 'selesai' ? 'badge-success' : 'badge-info')}">${item.status.toUpperCase()}</span>
+                                </div>
+                                <div style="font-size:0.8rem; font-weight:600; color:var(--text-main); margin-top:0.2rem;">${escapeHtml(item.kategori)}</div>
+                                <p style="font-size:0.78rem; color:var(--text-muted); margin-top:0.15rem;">${escapeHtml(item.deskripsi)}</p>
+                            </div>
+                            <span style="font-size:0.7rem; color:var(--text-muted);">${new Date(item.created_at).toLocaleDateString('id-ID')}</span>
+                        </div>
+                    `).join('');
+                }
+            } catch (err) {
+                console.error(err);
+                body.innerHTML = `<p style="text-align:center; color:var(--accent-danger); padding:1rem;">Gagal memuat tiket.</p>`;
+            }
+        }
+
+        async function handleSendTiketGangguan(event) {
+            event.preventDefault();
+            const kategori = document.getElementById('tiket-kategori').value;
+            const deskripsi = document.getElementById('tiket-deskripsi').value.trim();
+
+            if (!deskripsi) return;
+
+            try {
+                const res = await fetch(`${API_URL}/tiket`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ kategori, deskripsi })
+                });
+
+                const json = await res.json();
+                if (json.status) {
+                    showNotification('Tiket Dibuat!', `Nomor Tiket Anda: ${json.data.nomor_tiket}`);
+                    document.getElementById('tiket-deskripsi').value = '';
+                    loadTiketGangguanList();
+                    fetchUnreadNotifBadge();
+                } else {
+                    showNotification('Gagal Lapor', json.message || 'Gagal membuat tiket.', true);
+                }
+            } catch (err) {
+                console.error(err);
+                showNotification('Error', 'Kesalahan koneksi saat membuat tiket.', true);
+            }
+        }
+
+        // ==========================================
+        // FITUR 3: SEMUA PENGUMUMAN & DETAIL
+        // ==========================================
+        async function openModalPengumuman() {
+            const modal = document.getElementById('modal-pengumuman');
+            modal.classList.add('show');
+            const body = document.getElementById('modal-pengumuman-body');
+            body.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:2rem;">Memuat pengumuman...</p>`;
+
+            try {
+                const res = await fetch(`${API_URL}/pengumuman`);
+                const json = await res.json();
+
+                if (json.status && json.data) {
+                    const list = json.data.data || json.data || [];
+
+                    if (list.length === 0) {
+                        body.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:2rem;">Belum ada pengumuman.</p>`;
+                        return;
+                    }
+
+                    body.innerHTML = list.map(item => `
+                        <div style="background:var(--bg-primary); border:1px solid var(--border-color); border-radius:0.75rem; padding:1.25rem; display:flex; flex-direction:column; gap:0.5rem;">
+                            ${item.gambar_url ? `<img src="${item.gambar_url}" alt="Banner" style="width:100%; height:140px; object-fit:cover; border-radius:0.5rem; margin-bottom:0.5rem;">` : ''}
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span class="badge ${item.tipe === 'maintenance' ? 'badge-warning' : (item.tipe === 'promo' ? 'badge-success' : 'badge-info')}">${item.tipe.toUpperCase()}</span>
+                                <span style="font-size:0.75rem; color:var(--text-muted);">${new Date(item.created_at).toLocaleDateString('id-ID')}</span>
+                            </div>
+                            <h4 style="font-family:var(--font-display); font-size:1.1rem; font-weight:700; color:var(--text-main); margin-top:0.25rem;">${escapeHtml(item.judul)}</h4>
+                            <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.5;">${escapeHtml(item.isi)}</p>
+                        </div>
+                    `).join('');
+                }
+            } catch (err) {
+                console.error(err);
+                body.innerHTML = `<p style="text-align:center; color:var(--accent-danger); padding:2rem;">Gagal memuat pengumuman.</p>`;
+            }
+        }
+
+        // ==========================================
+        // FITUR 4: CHAT CS ADMIN REAL-TIME
+        // ==========================================
+        let chatInterval = null;
+
+        async function openModalChat() {
+            const modal = document.getElementById('modal-chat');
+            modal.classList.add('show');
+            loadChatMessages();
+
+            // Auto polling setiap 3 detik untuk real-time chat
+            if (chatInterval) clearInterval(chatInterval);
+            chatInterval = setInterval(loadChatMessages, 3000);
+        }
+
+        async function loadChatMessages() {
+            const container = document.getElementById('chat-messages-container');
+
+            try {
+                const res = await fetch(`${API_URL}/chat`);
+                const json = await res.json();
+
+                if (json.status && json.data) {
+                    const list = json.data;
+
+                    if (list.length === 0) {
+                        container.innerHTML = `<p style="text-align:center; color:var(--text-muted); font-size:0.85rem; padding:2rem;">Halo! Ada yang bisa kami bantu seputar layanan WiFi Anda?</p>`;
+                        return;
+                    }
+
+                    container.innerHTML = list.map(msg => {
+                        const isUser = msg.pengirim === 'user';
+                        return `
+                            <div style="align-self: ${isUser ? 'flex-end' : 'flex-start'}; max-width: 80%;">
+                                <div style="background: ${isUser ? 'linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-primary-hover) 100%)' : 'var(--bg-tertiary)'}; color: var(--text-main); border: 1px solid ${isUser ? 'transparent' : 'var(--border-color)'}; padding: 0.65rem 0.9rem; border-radius: ${isUser ? '12px 12px 2px 12px' : '12px 12px 12px 2px'}; font-size: 0.88rem; line-height: 1.4; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">
+                                    ${escapeHtml(msg.pesan)}
+                                </div>
+                                <div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 0.2rem; text-align: ${isUser ? 'right' : 'left'}; px-1">
+                                    ${new Date(msg.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    container.scrollTop = container.scrollHeight;
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function handleSendChatMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('input-chat-message');
+            const pesan = input.value.trim();
+            if (!pesan) return;
+
+            input.value = '';
+
+            try {
+                const res = await fetch(`${API_URL}/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pesan: pesan })
+                });
+
+                const json = await res.json();
+                if (json.status) {
+                    loadChatMessages();
+                } else {
+                    showNotification('Gagal Kirim', json.message || 'Pesan gagal dikirim.', true);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Clear chat polling on modal close
+        document.addEventListener('click', (e) => {
+            const modalChat = document.getElementById('modal-chat');
+            if (modalChat && !modalChat.classList.contains('show') && chatInterval) {
+                clearInterval(chatInterval);
+                chatInterval = null;
+            }
+        });
+
+        // Initialize badge check on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchUnreadNotifBadge();
+        });
+
     </script>
 </body>
 </html>

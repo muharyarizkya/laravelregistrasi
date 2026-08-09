@@ -6,6 +6,7 @@ use App\Models\Registrasi;
 use App\Models\Provinsi;
 use App\Models\Kabupaten;
 use App\Models\Kecamatan;
+use App\Models\Kelurahan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -28,14 +29,10 @@ class RegistrasiController extends Controller
         ]);
     }
 
-<<<<<<< HEAD
-
-=======
     /**
      * POST /api/registrasi
      * Simpan data registrasi awal
      */
->>>>>>> 581596b (Menambahkan maps)
     public function store(Request $request)
     {
         if ($request->has('nomor_hp')) {
@@ -57,12 +54,8 @@ class RegistrasiController extends Controller
             'provinsi_id'   => 'nullable|exists:provinsi,id',
             'kabupaten_id'  => 'nullable|exists:kabupaten,id',
             'kecamatan_id'  => 'nullable|exists:kecamatan,id',
-<<<<<<< HEAD
-            'alamat_lengkap'=> 'required|string',
-=======
             'kelurahan_id'  => 'nullable|exists:kelurahan,id',
-            'alamat_lengkap'=> 'nullable|string',
->>>>>>> 581596b (Menambahkan maps)
+            'alamat_lengkap'=> 'required|string',
             'latitude'      => 'nullable|numeric',
             'longitude'     => 'nullable|numeric',
         ], [
@@ -89,10 +82,7 @@ class RegistrasiController extends Controller
         $provinsiNama  = null;
         $kabupatenNama = null;
         $kecamatanNama = null;
-<<<<<<< HEAD
-=======
         $kelurahanNama = null;
->>>>>>> 581596b (Menambahkan maps)
 
         if ($request->provinsi_id) {
             $provinsiNama = optional(Provinsi::find($request->provinsi_id))->nama;
@@ -103,12 +93,9 @@ class RegistrasiController extends Controller
         if ($request->kecamatan_id) {
             $kecamatanNama = optional(Kecamatan::find($request->kecamatan_id))->nama;
         }
-<<<<<<< HEAD
-=======
         if ($request->kelurahan_id) {
             $kelurahanNama = optional(Kelurahan::find($request->kelurahan_id))->nama;
         }
->>>>>>> 581596b (Menambahkan maps)
 
         // Jika user mengetik manual nama wilayah (tidak pakai id)
         if ($request->filled('provinsi_nama'))  $provinsiNama  = $request->provinsi_nama;
@@ -129,11 +116,6 @@ class RegistrasiController extends Controller
             'kabupaten_nama' => $kabupatenNama,
             'kecamatan_id'   => $request->kecamatan_id,
             'kecamatan_nama' => $kecamatanNama,
-<<<<<<< HEAD
-            'alamat_lengkap' => $request->alamat_lengkap,
-            'latitude'       => $request->latitude,
-            'longitude'      => $request->longitude,
-=======
             'kelurahan_id'   => $request->kelurahan_id,
             'kelurahan_nama' => $kelurahanNama,
             'alamat_lengkap' => $request->alamat_lengkap,
@@ -142,7 +124,6 @@ class RegistrasiController extends Controller
             'otp_code'       => $otpCode,
             'otp_expires_at' => $otpExpiresAt,
             'is_verified'    => false,
->>>>>>> 581596b (Menambahkan maps)
         ]);
 
         $this->sendOtp($registrasi);
@@ -221,10 +202,7 @@ class RegistrasiController extends Controller
             'provinsi_id'   => 'nullable|exists:provinsi,id',
             'kabupaten_id'  => 'nullable|exists:kabupaten,id',
             'kecamatan_id'  => 'nullable|exists:kecamatan,id',
-<<<<<<< HEAD
-=======
             'kelurahan_id'  => 'nullable|exists:kelurahan,id',
->>>>>>> 581596b (Menambahkan maps)
             'alamat_lengkap'=> 'required|string',
             'latitude'      => 'nullable|numeric',
             'longitude'     => 'nullable|numeric',
@@ -248,10 +226,7 @@ class RegistrasiController extends Controller
         $provinsiNama  = $registrasi->provinsi_nama;
         $kabupatenNama = $registrasi->kabupaten_nama;
         $kecamatanNama = $registrasi->kecamatan_nama;
-<<<<<<< HEAD
-=======
         $kelurahanNama = $registrasi->kelurahan_nama;
->>>>>>> 581596b (Menambahkan maps)
 
         if ($request->provinsi_id) {
             $provinsiNama = optional(Provinsi::find($request->provinsi_id))->nama;
@@ -262,12 +237,9 @@ class RegistrasiController extends Controller
         if ($request->kecamatan_id) {
             $kecamatanNama = optional(Kecamatan::find($request->kecamatan_id))->nama;
         }
-<<<<<<< HEAD
-=======
         if ($request->kelurahan_id) {
             $kelurahanNama = optional(Kelurahan::find($request->kelurahan_id))->nama;
         }
->>>>>>> 581596b (Menambahkan maps)
 
         if ($request->filled('provinsi_nama'))  $provinsiNama  = $request->provinsi_nama;
         if ($request->filled('kabupaten_nama')) $kabupatenNama = $request->kabupaten_nama;
@@ -283,11 +255,8 @@ class RegistrasiController extends Controller
             'kabupaten_nama' => $kabupatenNama,
             'kecamatan_id'   => $request->kecamatan_id,
             'kecamatan_nama' => $kecamatanNama,
-<<<<<<< HEAD
-=======
             'kelurahan_id'   => $request->kelurahan_id,
             'kelurahan_nama' => $kelurahanNama,
->>>>>>> 581596b (Menambahkan maps)
             'alamat_lengkap' => $request->alamat_lengkap,
             'latitude'       => $request->latitude,
             'longitude'      => $request->longitude,
